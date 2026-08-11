@@ -100,6 +100,7 @@ count it as tethering — even if you're not on an unlimited data plan.
 
 ## Pages
 
-- [PC-Client](https://github.com/SynacNipo/Sacram/wiki/PC-Client) — mihomo / Clash Verge Rev (TUN, systemwide TCP+UDP)
+- [Noob-Guide](https://github.com/SynacNipo/Sacram/wiki/Noob-Guide) — every term explained like you're 5 (real-world examples)
+- [PC-Client](https://github.com/SynacNipo/Sacram/wiki/PC-Client) — mihomo / TUN, systemwide TCP+UDP
 - [Windows-Connect](https://github.com/SynacNipo/Sacram/wiki/Windows-Connect) — simple built-in HTTP proxy method (TCP only, no UDP)
 - [Keep-Alive](https://github.com/SynacNipo/Sacram/wiki/Keep-Alive) — battery savers / autostart
