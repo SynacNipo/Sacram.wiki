@@ -65,26 +65,6 @@ Windows Settings → Network & internet → Proxy → Manual proxy:
 - ⚠️ TCP only: browsers yes, games / Discord voice / UDP apps **no**
 - Full guide with screenshots: [Windows-Connect](https://github.com/SynacNipo/Sacram/wiki/Windows-Connect)
 
-## Option 3 — Clash Verge Rev (GUI, optional)
-
-1. Download: [github.com/clash-verge-rev/clash-verge-rev/releases](https://github.com/clash-verge-rev/clash-verge-rev/releases)
-2. Profiles → **+ New** → paste:
-```yaml
-proxies:
-  - name: phone
-    type: socks5
-    server: 192.168.49.1
-    port: 1080
-    udp: true
-proxy-groups:
-  - name: auto
-    type: select
-    proxies: [phone]
-rules:
-  - MATCH,auto
-```
-3. Select the profile → Settings → **TUN Mode ON** (accept admin once)
-
 ## Why TUN?
 
 Plain "system proxy" only catches apps that consciously use it. TUN installs a

@@ -87,7 +87,11 @@ Opt-in, anonymous. Sent only if you agree: device model, Android version, app ve
 
 ## FAQ
 
-**Why not a normal hotspot?** Android custom hotspots (WiFi AP mode) share the phone's own connection; WiFi Direct gives a clean isolated network that works even without extra abilities, and the phone keeps its data connection for the proxy.
+**Why WiFi Direct instead of a normal hotspot?** A normal Android hotspot
+(tethering) is easily detected by carriers as hotspot usage — so it gets
+throttled or counts against hotspot data limits. WiFi Direct creates a peer
+network that isn't reported the same way, so the carrier can't throttle or
+count it as tethering — even if you're not on an unlimited data plan.
 
 **Why TUN on the PC?** System proxy = only apps that consciously use it (browsers). Games, UDP apps and many programs ignore it entirely. TUN catches everything.
 
