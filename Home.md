@@ -91,4 +91,11 @@ Opt-in, anonymous. Sent only if you agree: device model, Android version, app ve
 
 **Why TUN on the PC?** System proxy = only apps that consciously use it (browsers). Games, UDP apps and many programs ignore it entirely. TUN catches everything.
 
-**Ports?** SOCKS5 TCP and UDP on `192.168.49.1:1080` (configurable). `192.168.49.1` is the phone's WiFi Direct gateway.
+**Ports?** SOCKS5 TCP and UDP on `192.168.49.1:1080` (configurable), HTTP on `192.168.49.1:8282`.
+`192.168.49.1` is the phone's WiFi Direct gateway.
+
+## Pages
+
+- [PC-Client](https://github.com/SynacNipo/Sacram/wiki/PC-Client) — mihomo / Clash Verge Rev (TUN, systemwide TCP+UDP)
+- [Windows-Connect](https://github.com/SynacNipo/Sacram/wiki/Windows-Connect) — simple built-in HTTP proxy method (TCP only, no UDP)
+- [Keep-Alive](https://github.com/SynacNipo/Sacram/wiki/Keep-Alive) — battery savers / autostart
