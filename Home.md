@@ -1,13 +1,13 @@
 Sacram UDP Bridge turns a spare Android phone into a systemwide TCP+UDP proxy over a WiFi Direct hotspot.
 
-- **Phone side**: WiFi Direct AP (own SSID/password) + SOCKS5 proxy (TCP + UDP, default port 1080)
-- **PC side**: join the hotspot, run a TUN-mode client (mihomo / Clash Verge Rev) pointed at `192.168.49.1:1080`
+- **Phone side**: WiFi Direct AP (own SSID/password) + proxy — SOCKS5 (TCP + UDP, port 1080) or plain HTTP (TCP only, port 8282) — switch in-app via the second tab
+- **PC side**: join the hotspot, run a TUN-mode client (mihomo / Clash Verge Rev) pointed at `192.168.49.1:1080` (SOCKS5) or `http://192.168.49.1:8282` (HTTP)
 
 Get the APK: GitHub → **Actions** tab → latest build → download `sacram.apk`.
 
 ## How it works (1-2-3)
 
-1. **Phone**: install, grant permissions, set a WiFi password (8-63 chars), tap **START PROXY**. The phone creates a hotspot like `DIRECT-SASacramAP` and runs a SOCKS5 server on it.
+1. **Phone**: install, grant permissions, set a WiFi password (8-63 chars), tap **START PROXY**. The phone creates a hotspot like `DIRECT-SASacramAP` and runs the proxy on it (SOCKS5 on the Proxy tab, HTTP on the HTTP tab).
 2. **PC**: connect to that hotspot with the shown password.
 3. **PC**: run a TUN-mode client so EVERY program goes through the phone — TCP, UDP, DNS. A normal system proxy is NOT enough: most apps (games, UDP apps) ignore it. TUN creates a virtual network card that captures everything.
 
@@ -54,6 +54,8 @@ Auto-created at `Android/data/com.sacram.proxy/files/Sacram/config.txt`
 ssid=SacramAP
 password=yourpass
 port=1080
+proxy_mode=socks5|http
+http_port=8282
 telemetry_prompted=true
 telemetry_enabled=true
 collector_url=https://sacram-telemetry.synacnipo.workers.dev
