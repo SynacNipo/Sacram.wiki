@@ -48,20 +48,58 @@ Run PowerShell **as Administrator** (TUN needs it).
 
 ## Config file (phone)
 
-Auto-created at `Android/data/com.sacram.proxy/files/Sacram/config.txt`
+Persisted on the phone in a `Sacram` folder:
+
+- Internal (system) copy: `/data/data/com.sacram.proxy/files/Sacram/config.txt` (app-private)
+- User-editable mirror: `Android/data/com.sacram.proxy/files/Sacram/config.txt` (visible in a file manager, no root)
+
+Format (`key=value`, edited externally = auto-applied while running):
 
 ```
 ssid=SacramAP
-password=yourpass
+password=sacram1234
 port=1080
 proxy_mode=socks5|http
+proxy_type=0|1|2
 http_port=8282
 telemetry_prompted=true
 telemetry_enabled=true
 collector_url=https://sacram-telemetry.synacnipo.workers.dev
+collector_token=YOUR_WORKER_VIEW_TOKEN
+keepalive_url=https://sacram-telemetry.synacnipo.workers.dev/keepalive
+keepalive_interval_ms=60000
+wifi_autorestore_min=5
+panel_enabled=true
 ```
 
-Editing the file while the proxy runs auto-restarts the proxy.
+`proxy_type` (optional): `0` = use `proxy_mode` as-is (default), `1` = UDP/SOCKS5, `2` = HTTP.
+
+Constraints enforced by Android:
+- SSID gets the required `DIRECT-xy` prefix automatically (e.g. `DIRECT-SASacramAP`)
+- Password must be **8–63 ASCII characters**
+- Port must be 1–65535
+
+## Control panel
+
+While the **HTTP proxy** is running, open a browser on the connected PC/device
+and visit `http://192.168.49.1:8282/` (or `http://<group-ip>:<http-port>/`).
+Because the browser connects *directly* to the proxy, Sacram serves a small
+local **control panel** instead of forwarding the request:
+
+- Live status: running state, uptime, mode, SSID/password, group IP, client count
+- Edit keep-alive URL + interval, WiFi auto-restore minutes, telemetry and panel
+  toggles — changes apply **live** (no restart needed)
+
+The panel is reachable by **anyone on the WiFi Direct network**, so only enable
+it on networks you trust. Disable it with `panel_enabled=false` in config.txt
+or via the panel's own checkbox. It does not affect normal proxy/CONNECT traffic
+— only requests aimed at the proxy's own address.
+
+**Owner approval:** any settings change submitted from the panel does NOT apply
+immediately. Instead the **Sacram app shows an in-app Approve / Deny prompt**; the
+change is applied only if the owner approves within 10 seconds, otherwise the
+request is silently dropped. This stops a device on the network from reconfiguring
+the proxy (e.g. changing the hotspot password) without the owner's consent.
 
 ## Keep-alive (aggressive battery savers)
 
@@ -69,6 +107,18 @@ Editing the file while the proxy runs auto-restarts the proxy.
 - **Autostart**: Settings → Apps → Sacram → Autostart → enable
 - Lock the app in the recent-apps list (padlock icon) so it isn't swiped away
 - Disable aggressive "Smart/Adaptive battery" modes if present; exact menu names vary by phone brand — the app's Keep-Alive tab has shortcuts
+
+The app also sends a **network heartbeat** — while the proxy runs it pings
+`keepalive_url` every `keepalive_interval_ms` (default 60000) so the OS sees
+ongoing traffic and is less likely to idle / Doze / kill it. Each heartbeat
+reports the release version in the `X-Sacram-Version` header and
+`Sacram-KeepAlive/<version>` User-Agent (set automatically by CI from the
+computed release tag), so the telemetry endpoint can see which build is alive.
+This is a supplement to the foreground service, not a replacement.
+
+If the WiFi radio gets turned off while the proxy is meant to run, the app waits
+`wifi_autorestore_min` (default `5`) minutes and then re-enables WiFi and rebuilds
+the hotspot. Set `0` to disable.
 
 ## Telemetry
 
