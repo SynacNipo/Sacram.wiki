@@ -87,6 +87,11 @@ Because the browser connects *directly* to the proxy, Sacram serves a small
 local **control panel** instead of forwarding the request:
 
 - Live status: running state, uptime, mode, SSID/password, group IP, client count
+  (the panel **auto-refreshes** every 5s via a `/api/status` poll, no manual reload)
+- **Restart proxy** button — restarts the proxy + hotspot from the panel. Off by
+  default this runs **immediately** (handy when you can't reach the phone physically);
+  tick **Require approval for panel restart** in the app's Keep-Alive tab to gate it
+  behind the in-app 10s Approve/Deny prompt instead.
 - Edit keep-alive URL + interval, WiFi auto-restore minutes, telemetry and panel
   toggles — changes apply **live** (no restart needed)
 
