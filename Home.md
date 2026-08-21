@@ -1,13 +1,13 @@
-Sacram UDP Bridge turns a spare Android phone into a systemwide TCP+UDP proxy over a WiFi Direct hotspot.
+Sacram turns a spare Android phone into a systemwide TCP+UDP proxy over a WiFi Direct hotspot.
 
-- **Phone side**: WiFi Direct AP (own SSID/password) + proxy — SOCKS5 (TCP + UDP, port 1080) or plain HTTP (TCP only, port 8282) — switch in-app via the second tab
-- **PC side**: join the hotspot, run a TUN-mode client (mihomo / Clash Verge Rev) pointed at `192.168.49.1:1080` (SOCKS5) or `http://192.168.49.1:8282` (HTTP)
+- **Phone side**: WiFi Direct AP (own SSID/password) + proxy running in **Auto mode** — SOCKS5 (TCP + UDP, port 1080) **and** plain HTTP (TCP only, port 8282) start together, so clients pick whichever they support (no manual switch)
+- **PC side**: join the hotspot, run a TUN-mode client (mihomo / Clash Verge Rev) pointed at `192.168.49.1:1080` (SOCKS5) or `http://192.168.49.1:8282` (HTTP) — both are available in Auto mode
 
 Get the APK: GitHub → **Actions** tab → latest build → download `sacram.apk`.
 
 ## How it works (1-2-3)
 
-1. **Phone**: install, grant permissions, set a WiFi password (8-63 chars), tap **START PROXY**. The phone creates a hotspot like `DIRECT-SASacramAP` and runs the proxy on it (SOCKS5 on the Proxy tab, HTTP on the HTTP tab).
+1. **Phone**: install, grant permissions, set a WiFi password (8-63 chars), tap **START PROXY**. The phone creates a hotspot like `DIRECT-SASacramAP` and runs the proxy on it in **Auto mode** (both SOCKS5 and HTTP start together).
 2. **PC**: connect to that hotspot with the shown password.
 3. **PC**: run a TUN-mode client so EVERY program goes through the phone — TCP, UDP, DNS. A normal system proxy is NOT enough: most apps (games, UDP apps) ignore it. TUN creates a virtual network card that captures everything.
 
@@ -48,10 +48,13 @@ Run PowerShell **as Administrator** (TUN needs it).
 
 ## Config file (phone)
 
-Persisted on the phone in a `Sacram` folder:
+Persisted on the phone:
 
 - Internal (system) copy: `/data/data/com.sacram.proxy/files/Sacram/config.txt` (app-private)
 - User-editable mirror: `Android/data/com.sacram.proxy/files/Sacram/config.txt` (visible in a file manager, no root)
+- **Uninstall-surviving copy**: `Documents/Sacram/config.txt` (public folder, kept across app reinstalls so your settings come back automatically)
+
+Note: the first two live in app-specific storage and are **wiped on uninstall**. The third copy in `Documents` is what makes your config survive a reinstall.
 
 Format (`key=value`, edited externally = auto-applied while running):
 
@@ -60,7 +63,7 @@ ssid=SacramAP
 password=sacram1234
 port=1080
 proxy_mode=socks5|http
-proxy_type=0|1|2
+proxy_type=0|1|2|3
 http_port=8282
 telemetry_prompted=true
 telemetry_enabled=true
@@ -68,11 +71,10 @@ collector_url=https://sacram-telemetry.synacnipo.workers.dev
 collector_token=YOUR_WORKER_VIEW_TOKEN
 keepalive_url=https://sacram-telemetry.synacnipo.workers.dev/keepalive
 keepalive_interval_ms=60000
-wifi_autorestore_min=5
 panel_enabled=true
 ```
 
-`proxy_type` (optional): `0` = use `proxy_mode` as-is (default), `1` = UDP/SOCKS5, `2` = HTTP.
+`proxy_type` (optional): `0` = **Auto (SOCKS5 + HTTP, default)**, `1` = SOCKS5, `2` = HTTP, `3` = Hybrid (SOCKS5 + HTTP). The in-app picker now only offers Auto; the other values are kept for backward-compatible config files.
 
 Constraints enforced by Android:
 - SSID gets the required `DIRECT-xy` prefix automatically (e.g. `DIRECT-SASacramAP`)
@@ -86,13 +88,13 @@ and visit `http://192.168.49.1:8282/` (or `http://<group-ip>:<http-port>/`).
 Because the browser connects *directly* to the proxy, Sacram serves a small
 local **control panel** instead of forwarding the request:
 
-- Live status: running state, uptime, mode, SSID/password, group IP, client count
+- Live status: running state, uptime, mode, **app version**, SSID/password, group IP, client count
   (the panel **auto-refreshes** every 5s via a `/api/status` poll, no manual reload)
 - **Restart proxy** button — restarts the proxy + hotspot from the panel. Off by
   default this runs **immediately** (handy when you can't reach the phone physically);
   tick **Require approval for panel restart** in the app's Keep-Alive tab to gate it
   behind the in-app 10s Approve/Deny prompt instead.
-- Edit keep-alive URL + interval, WiFi auto-restore minutes, telemetry and panel
+- Edit keep-alive URL + interval, telemetry and panel
   toggles — changes apply **live** (no restart needed)
 
 The panel is reachable by **anyone on the WiFi Direct network**, so only enable
@@ -121,10 +123,6 @@ reports the release version in the `X-Sacram-Version` header and
 computed release tag), so the telemetry endpoint can see which build is alive.
 This is a supplement to the foreground service, not a replacement.
 
-If the WiFi radio gets turned off while the proxy is meant to run, the app waits
-`wifi_autorestore_min` (default `5`) minutes and then re-enables WiFi and rebuilds
-the hotspot. Set `0` to disable.
-
 ## Telemetry
 
 Opt-in, anonymous. Sent only if you agree: device model, Android version, app version, proxy success/errors, and a 30-minute heartbeat while the app is open. Never SSID, password, IPs or personal data. Disable anytime via `telemetry_enabled=false` in config.txt.
@@ -136,7 +134,6 @@ Opt-in, anonymous. Sent only if you agree: device model, Android version, app ve
 | Pages fail on PC | Phone must show "clients connected: 1"; proxy running |
 | No internet while mihomo runs | Phone proxy died → stop mihomo to recover |
 | UDP trouble | `stack: mixed` → `stack: system` in mihomo config.yaml |
-| Phone says "could not auto-enable WiFi" | Normal on Android 13+ (blocked API) - the app tries anyway |
 | "Device has no WiFi Direct support" | That phone/hardware can't make P2P groups |
 | Hotspot SSID changed | Phone prepends `DIRECT-xx` - that's Android's rule |
 

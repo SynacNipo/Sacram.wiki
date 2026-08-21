@@ -37,10 +37,10 @@ Set the proxy address to the phone's:
 
 ```
 Address: 192.168.49.1
-Port:    8282 (HTTP default — or whatever your HTTP tab shows)
+Port:    8282 (HTTP default — or whatever your HTTP port is set to)
 ```
 
-Make sure it's on **HTTP** (not SOCKS). Leave **"Use proxy for LAN"**
+Point it at the **HTTP proxy** (not SOCKS). Leave **"Use proxy for LAN"**
 as needed (usually on).
 
 ![Step 3 - Edit with the configuration](Edit.it.with.the.configuration3.png)
@@ -52,7 +52,7 @@ Save, then open your browser — traffic now flows through the phone.
 
 ## Notes
 
-- The phone must be **RUNNING** with the app on the **HTTP tab**,
+- The phone must be **RUNNING** in **Auto mode** (the HTTP proxy is always on),
   and your PC must be connected to the phone's WiFi Direct network.
 - To stop: turn Manual proxy back off.
 - Windows applies this proxy systemwide for TCP apps, not just the browser.
