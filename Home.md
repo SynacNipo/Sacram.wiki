@@ -177,6 +177,8 @@ Tap CHECK FOR UPDATES
 
 Opt-in, anonymous. Sent only if you agree: device model, Android version, app version, proxy success/errors, and a 30-minute heartbeat while the app is open. Never SSID, password, IPs or personal data. Disable anytime via `telemetry_enabled=false` in config.txt.
 
+See the [Telemetry dashboard](https://github.com/SynacNipo/Sacram/wiki/Telemetry) page for what the collector's web view looks like and how to log in.
+
 ## Troubleshooting
 
 | Symptom | Fix |
@@ -207,3 +209,4 @@ count it as tethering — even if you're not on an unlimited data plan.
 - [Windows-Connect](https://github.com/SynacNipo/Sacram/wiki/Windows-Connect) — simple built-in HTTP proxy method (TCP only, no UDP)
 - [Keep-Alive](https://github.com/SynacNipo/Sacram/wiki/Keep-Alive) — battery savers / autostart
 - [Features](https://github.com/SynacNipo/Sacram/wiki/Features) — full feature reference table
+- [Telemetry](https://github.com/SynacNipo/Sacram/wiki/Telemetry) — what the collector dashboard looks like + how to log in
