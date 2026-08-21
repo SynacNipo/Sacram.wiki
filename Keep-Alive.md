@@ -19,3 +19,12 @@ and ROMs aggressively kill apps. Do these once after installing:
 The proxy runs as a **foreground service** with a persistent notification
 (that's what keeps it alive while the screen is off). If your ROM still kills
 it, check the notification permission is granted (Android 13+).
+
+## Update checker
+
+The Keep-Alive tab also has a **CHECK FOR UPDATES** button. Tapping it compares
+your installed version against the latest GitHub release; if a newer one exists
+it downloads the APK in the background and opens the system installer for a
+one-tap install. Your proxy auto-resumes after updating. See
+[Home → Updating](https://github.com/SynacNipo/Sacram/wiki/Home#updating-in-app)
+for the full flow.

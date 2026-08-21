@@ -69,7 +69,7 @@ telemetry_prompted=true
 telemetry_enabled=true
 collector_url=https://sacram-telemetry.synacnipo.workers.dev
 collector_token=YOUR_WORKER_VIEW_TOKEN
-keepalive_url=https://sacram-telemetry.synacnipo.workers.dev/keepalive
+keepalive_url=https://www.google.com/generate_204
 keepalive_interval_ms=60000
 panel_enabled=true
 ```
@@ -117,11 +117,54 @@ the proxy (e.g. changing the hotspot password) without the owner's consent.
 
 The app also sends a **network heartbeat** — while the proxy runs it pings
 `keepalive_url` every `keepalive_interval_ms` (default 60000) so the OS sees
-ongoing traffic and is less likely to idle / Doze / kill it. Each heartbeat
-reports the release version in the `X-Sacram-Version` header and
-`Sacram-KeepAlive/<version>` User-Agent (set automatically by CI from the
-computed release tag), so the telemetry endpoint can see which build is alive.
-This is a supplement to the foreground service, not a replacement.
+ongoing traffic and is less likely to idle / Doze / kill it. By default this is
+`https://www.google.com/generate_204` — the same lightweight connectivity-check
+endpoint Android itself uses (a tiny `HEAD` request that returns an empty 204).
+No identification or payload is sent; it just generates traffic. You can point
+it at any URL you like. This is a supplement to the foreground service, not a
+replacement.
+
+## Updating (in-app)
+
+Sacram can update itself — no need to hunt for the APK each time.
+
+1. Open the app → **Keep-Alive** tab → **CHECK FOR UPDATES**.
+2. It asks GitHub for the latest release tag and compares it to the app's own
+   version. If you're current, it just says so.
+3. If a newer version exists, it **downloads `sacram.apk` in the background**
+   (progress shows as a percentage) into the app's private storage.
+4. When the download finishes it **opens the system installer**. You tap
+   **Install** once — that's the only manual step (Android doesn't allow fully
+   silent installs without root / device-owner).
+5. After install the proxy **auto-resumes** if it was running, because every
+   release is signed with the same key and installs **in place** — your
+   `config.txt` settings are kept and no uninstall is needed.
+
+First install is still via the GitHub **Releases** page (or Actions → latest
+build → `sacram.apk`); the in-app updater handles everything after that.
+
+**Flow:**
+
+```
+Tap CHECK FOR UPDATES
+        │
+        ▼
+  GET /repos/.../releases/latest  ──► compare tag vs installed version
+        │
+        ├── up to date ─────────────►  "You're on the latest version"
+        │
+        └── newer available ───────►  download sacram.apk (shows %)
+                                          │
+                                          ▼
+                                  open system installer
+                                          │
+                                          ▼
+                                  you tap Install (manual)
+                                          │
+                                          ▼
+                                  app updates in place,
+                                  proxy auto-resumes
+```
 
 ## Telemetry
 
