@@ -65,6 +65,7 @@ port=1080
 proxy_mode=socks5|http
 proxy_type=0|1|2|3
 http_port=8282
+panel_port=8283
 telemetry_prompted=true
 telemetry_enabled=true
 collector_url=https://sacram-telemetry.synacnipo.workers.dev
@@ -83,12 +84,18 @@ Constraints enforced by Android:
 
 ## Control panel
 
-While the **HTTP proxy** is running, open a browser on the connected PC/device
-and visit `http://192.168.49.1:8282/` (or `http://<group-ip>:<http-port>/`).
-Because the browser connects *directly* to the proxy, Sacram serves a small
-local **control panel** instead of forwarding the request:
+The control panel runs on its **own dedicated port** (default **8283** = `http_port + 1`),
+served by a separate `PanelServer` with its own thread pool, so it stays responsive
+even when the proxy is busy with a heavy page. Open it **directly** in a browser on
+the connected PC/device at `http://192.168.49.1:8283/` (or `http://<group-ip>:<panel_port>/`).
 
-- Live status: running state, uptime, mode, **app version**, SSID/password, group IP, client count
+Because it is on its own port, a browser that sends *all* traffic through the proxy
+must open it directly — add the phone IP to the browser's proxy bypass list, or use
+a TUN client (which already excludes the phone subnet so direct access works). If you
+visit the old proxy-port URL (`http://192.168.49.1:8282/`) you'll get a small
+"panel moved" page pointing to the dedicated port.
+
+- Live status: running state, uptime, mode, **app version**, SSID/password, group IP, client count, **panel port**
   (the panel **auto-refreshes** every 5s via a `/api/status` poll, no manual reload)
 - **Restart proxy** button — restarts the proxy + hotspot from the panel. Off by
   default this runs **immediately** (handy when you can't reach the phone physically);
@@ -190,7 +197,7 @@ count it as tethering — even if you're not on an unlimited data plan.
 
 **Why TUN on the PC?** System proxy = only apps that consciously use it (browsers). Games, UDP apps and many programs ignore it entirely. TUN catches everything.
 
-**Ports?** SOCKS5 TCP and UDP on `192.168.49.1:1080` (configurable), HTTP on `192.168.49.1:8282`.
+**Ports?** SOCKS5 TCP and UDP on `192.168.49.1:1080` (configurable), HTTP on `192.168.49.1:8282`, and the **control panel** on `192.168.49.1:8283` (own dedicated port, `panel_port`).
 `192.168.49.1` is the phone's WiFi Direct gateway.
 
 ## Pages
@@ -199,3 +206,4 @@ count it as tethering — even if you're not on an unlimited data plan.
 - [PC-Client](https://github.com/SynacNipo/Sacram/wiki/PC-Client) — mihomo / TUN, systemwide TCP+UDP
 - [Windows-Connect](https://github.com/SynacNipo/Sacram/wiki/Windows-Connect) — simple built-in HTTP proxy method (TCP only, no UDP)
 - [Keep-Alive](https://github.com/SynacNipo/Sacram/wiki/Keep-Alive) — battery savers / autostart
+- [Features](https://github.com/SynacNipo/Sacram/wiki/Features) — full feature reference table
