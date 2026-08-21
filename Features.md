@@ -54,7 +54,7 @@ Status legend: ✅ Stable · 🟡 Refined/validated · ⏸️ Paused/experimenta
 | 39 | In-app update check + install | UX | Checks GitHub for a newer release, downloads the APK in the background, and launches the installer. | ✅ |
 | 40 | Telemetry opt-in prompt | UX | First-run dialog explaining anonymous data collection before enabling. | ✅ |
 | 41 | Easter egg | UX | 7 quick taps on the status text shows a hidden message. | ✅ |
-| 42 | Anonymous telemetry | Privacy | Opt-in: device/model/Android/version, events, and **sampled** host + HTTP status only (no SSID/password/IP/full URLs). Failures always reported; successes sampled ~1/10. | ✅ |
+| 42 | Anonymous telemetry | Privacy | Opt-in: device/model/Android/version, proxy events, connection health (ports, bytes, latency, status) — never the domains you visit. No SSID/password/IP/full URLs. Failures always reported; successes sampled ~1/10. | ✅ |
 | 43 | Configurable keep-alive ping | Privacy | Pings a URL on an interval (min 15s) to keep the OS from idling the connection; default `google generate_204`. | ✅ |
 | 44 | CI-only signed release | Build | GitHub Actions builds `assembleRelease`, auto-increments the semver tag, signs with the CI keystore, publishes `sacram.apk` + SHA256. | ✅ |
 | 45 | Build gating (`[Trigger]`/`[DEBUG]`) | Build | Plain commits are skipped; `[Trigger]` builds+publishes, `[DEBUG]` builds only. | ✅ |
