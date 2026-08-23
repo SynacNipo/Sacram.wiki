@@ -1,7 +1,7 @@
 Sacram turns a spare Android phone into a systemwide TCP+UDP proxy over a WiFi Direct hotspot.
 
 - **Phone side**: WiFi Direct AP (own SSID/password) + proxy running in **Auto mode** — SOCKS5 (TCP + UDP, port 1080) **and** plain HTTP (TCP only, port 8282) start together, so clients pick whichever they support (no manual switch)
-- **PC side**: join the hotspot, run a TUN-mode client (mihomo / Clash Verge Rev) pointed at `192.168.49.1:1080` (SOCKS5) or `http://192.168.49.1:8282` (HTTP) — both are available in Auto mode
+- **PC side**: join the hotspot, run a SOCKS5 client like **Proxifier** pointed at `192.168.49.1:1080` (SOCKS5, UDP enabled) or use the built-in Windows HTTP proxy at `http://192.168.49.1:8282` (TCP only) — both are available in Auto mode. UDP is validated but **advanced-only** — enable it only if you know what you're doing.
 
 Get the APK: GitHub → **Actions** tab → latest build → download `sacram.apk`.
 
@@ -9,42 +9,17 @@ Get the APK: GitHub → **Actions** tab → latest build → download `sacram.ap
 
 1. **Phone**: install, grant permissions, set a WiFi password (8-63 chars), tap **START PROXY**. The phone creates a hotspot like `DIRECT-SASacramAP` and runs the proxy on it in **Auto mode** (both SOCKS5 and HTTP start together).
 2. **PC**: connect to that hotspot with the shown password.
-3. **PC**: run a TUN-mode client so EVERY program goes through the phone — TCP, UDP, DNS. A normal system proxy is NOT enough: most apps (games, UDP apps) ignore it. TUN creates a virtual network card that captures everything.
+3. **PC**: run a SOCKS5 client like **Proxifier** so EVERY program goes through the phone — TCP, UDP, DNS. A normal system proxy is NOT enough: most apps (games, UDP apps) ignore it. A SOCKS5 client intercepts all traffic (no virtual network card / TUN driver needed).
 
-## TUN clients (PC)
+## PC clients
 
-### mihomo (CLI, recommended - lightweight)
-```
-mihomo-windows-amd64-v3.exe -f config.yaml
-```
-`config.yaml`:
-```yaml
-mixed-port: 7890
-tun:
-  enable: true
-  stack: mixed
-dns:
-  enable: true
-  nameserver: [1.1.1.1]
-proxies:
-  - name: phone
-    type: socks5
-    server: 192.168.49.1
-    port: 1080
-    udp: true
-proxy-groups:
-  - name: auto
-    type: select
-    proxies: [phone]
-rules:
-  - MATCH,auto
-```
-Run PowerShell **as Administrator** (TUN needs it).
+### Proxifier (recommended - no driver needed)
+1. Install [Proxifier](https://www.proxifier.com/).
+2. **Profile → Proxy Servers → Add**: Address `192.168.49.1`, Port `1080`, Protocol `SOCKS5`, tick **UDP**.
+3. **Profile → Proxification Rules**: set the default action to that proxy (covers all apps / all hosts). Add `192.168.49.0/24` as **Direct** so the panel stays reachable.
+4. Connect to the hotspot, then start Proxifier — TCP and UDP now flow through the phone.
 
-### Clash Verge Rev (GUI)
-1. Download from github.com/clash-verge-rev/clash-verge-rev/releases
-2. Profiles → + New → paste the proxy/group/rules from above (server `192.168.49.1`, port `1080`, `udp: true`)
-3. Settings → **TUN Mode ON** (accept admin once)
+Full steps: [PC-Client](https://github.com/SynacNipo/Sacram/wiki/PC-Client).
 
 ## Config file (phone)
 
@@ -91,7 +66,8 @@ the connected PC/device at `http://192.168.49.1:8283/` (or `http://<group-ip>:<p
 
 Because it is on its own port, a browser that sends *all* traffic through the proxy
 must open it directly — add the phone IP to the browser's proxy bypass list, or use
-a TUN client (which already excludes the phone subnet so direct access works). If you
+a SOCKS5 client like Proxifier (which can be set to bypass the phone subnet so
+direct access works). If you
 visit the old proxy-port URL (`http://192.168.49.1:8282/`) you'll get a small
 "panel moved" page pointing to the dedicated port.
 
@@ -184,8 +160,8 @@ See the [Telemetry dashboard](https://github.com/SynacNipo/Sacram/wiki/Telemetry
 | Symptom | Fix |
 |---|---|
 | Pages fail on PC | Phone must show "clients connected: 1"; proxy running |
-| No internet while mihomo runs | Phone proxy died → stop mihomo to recover |
-| UDP trouble | `stack: mixed` → `stack: system` in mihomo config.yaml |
+| No internet while the SOCKS5 client runs | Phone proxy died → stop the client to recover |
+| UDP trouble | In Proxifier, make sure the proxy server has **UDP** ticked under Profile → Proxy Servers |
 | "Device has no WiFi Direct support" | That phone/hardware can't make P2P groups |
 | Hotspot SSID changed | Phone prepends `DIRECT-xx` - that's Android's rule |
 
@@ -197,7 +173,7 @@ throttled or counts against hotspot data limits. WiFi Direct creates a peer
 network that isn't reported the same way, so the carrier can't throttle or
 count it as tethering — even if you're not on an unlimited data plan.
 
-**Why TUN on the PC?** System proxy = only apps that consciously use it (browsers). Games, UDP apps and many programs ignore it entirely. TUN catches everything.
+**Why a SOCKS5 client (not a plain system proxy)?** System proxy = only apps that consciously use it (browsers). Games, UDP apps and many programs ignore it entirely. A SOCKS5 client like Proxifier catches everything — TCP, UDP and DNS.
 
 **Ports?** SOCKS5 TCP and UDP on `192.168.49.1:1080` (configurable), HTTP on `192.168.49.1:8282`, and the **control panel** on `192.168.49.1:8283` (own dedicated port, `panel_port`).
 `192.168.49.1` is the phone's WiFi Direct gateway.
@@ -205,7 +181,7 @@ count it as tethering — even if you're not on an unlimited data plan.
 ## Pages
 
 - [Noob-Guide](https://github.com/SynacNipo/Sacram/wiki/Noob-Guide) — every term explained like you're 5 (real-world examples)
-- [PC-Client](https://github.com/SynacNipo/Sacram/wiki/PC-Client) — mihomo / TUN, systemwide TCP+UDP
+- [PC-Client](https://github.com/SynacNipo/Sacram/wiki/PC-Client) — Proxifier / SOCKS5, systemwide TCP+UDP
 - [Windows-Connect](https://github.com/SynacNipo/Sacram/wiki/Windows-Connect) — simple built-in HTTP proxy method (TCP only, no UDP)
 - [Keep-Alive](https://github.com/SynacNipo/Sacram/wiki/Keep-Alive) — battery savers / autostart
 - [Features](https://github.com/SynacNipo/Sacram/wiki/Features) — full feature reference table

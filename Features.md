@@ -21,8 +21,8 @@ Status legend: ✅ Stable · 🟡 Refined/validated · ⏸️ Paused/experimenta
 | 6 | Group re-create on inactivity | Connectivity | If Android silently tears down the P2P group, it is recreated in place (same SSID/pass) to keep the AP alive. | ✅ |
 | 7 | Cellular egress binding | Connectivity | Proxy traffic is bound to the phone's **mobile data** network, never the WiFi-Direct interface. Resolution order: active network → cached cellular → last-good cellular → system default route. | ✅ |
 | 8 | Auto mode (SOCKS5 + HTTP) | Proxy | Default mode runs the SOCKS5 and HTTP proxies together so any client can use whichever it supports. | ✅ |
-| 9 | SOCKS5 proxy (TCP) | Proxy | RFC 1928 server: `CONNECT` (TCP) + `UDP ASSOCIATE`, default port **1080**. | ✅ |
-| 10 | SOCKS5 UDP ASSOCIATE | Proxy | UDP relay for SOCKS5 clients; sessions capped at **1024** with a **300s** sweep. | ⏸️ Implemented; status matrix marks it Paused |
+| 9 | SOCKS5 proxy (TCP + UDP) | Proxy | RFC 1928 server: `CONNECT` (TCP) + `UDP ASSOCIATE`, default port **1080**. | ✅ |
+| 10 | SOCKS5 UDP ASSOCIATE | Proxy | UDP relay for SOCKS5 clients; sessions capped at **1024** with a **300s** sweep. | ✅ Validated end-to-end (use a SOCKS5 client like Proxifier with UDP enabled). Advanced use only — for users who know what they're doing |
 | 11 | HTTP proxy (plain + CONNECT) | Proxy | RFC-style HTTP proxy: absolute-form requests + `CONNECT` tunnels (HTTPS), default port **8282**. | ✅ |
 | 12 | HTTP chunked / Content-Length | Proxy | Handles `Transfer-Encoding: chunked` and `Content-Length` responses; forces close-delimited bodies closed so pages don't hang. | ✅ |
 | 13 | HTTP connection pooling | Proxy | Reuses upstream sockets per host (pool max 48, idle 60s) to cut connect overhead. | ✅ |

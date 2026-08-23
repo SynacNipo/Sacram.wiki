@@ -1,62 +1,43 @@
 # PC Client Setup
 
-The easy way to get systemwide internet (TCP **and** UDP) through the phone.
+The easy way to get systemwide internet (TCP **and** UDP) through the phone — no
+virtual network card / TUN driver needed.
 
-**Recommended: Mihomo CLI — 3 steps, no GUI to configure.**
-(Clash Verge Rev is an optional alternative at the bottom.)
+**Recommended: Proxifier** — a SOCKS5 client for Windows that routes every
+program's traffic (TCP + UDP, including DNS) through the phone's SOCKS5 proxy.
+Unlike a TUN-based client it doesn't need admin or a kernel driver, and UDP
+works out of the box.
 
-## Option 1 — Mihomo CLI (recommended, simple)
+> ⚠️ **UDP is for advanced users.** It's validated end-to-end, but only enable
+> the **UDP** option in Proxifier if you know what you're doing (e.g. games,
+> voice, DNS-over-UDP). Plain browsing only needs TCP.
+
+## Option 1 — Proxifier (recommended, simple)
 
 ### Step 1: Download
-[github.com/MetaCubeX/mihomo/releases](https://github.com/MetaCubeX/mihomo/releases)
-→ download `mihomo-windows-amd64-v3.exe` and put it in a folder, e.g. `C:\mihomo\`.
+[proxifier.com](https://www.proxifier.com/) — install the standard build
+(free 31-day trial; any SOCKS5-capable client works the same).
 
-### Step 2: Create config.yaml
-In the SAME folder, create a file named `config.yaml` with this exact content:
+### Step 2: Add the phone as a SOCKS5 proxy
+1. Open Proxifier → **Profile → Proxy Servers → Add**.
+2. Set:
+   - **Address:** `192.168.49.1`
+   - **Port:** `1080`
+   - **Protocol:** `SOCKS5`
+   - Tick **UDP** (enables UDP ASSOCIATE so games/voice/DNS work)
+3. Click **OK**, then **Check** to confirm it connects, then **OK** again.
 
-```yaml
-mixed-port: 7890
-tun:
-  enable: true
-  stack: mixed
-dns:
-  enable: true
-  nameserver: [1.1.1.1]
-proxies:
-  - name: phone
-    type: socks5
-    server: 192.168.49.1
-    port: 1080
-    udp: true
-proxy-groups:
-  - name: auto
-    type: select
-    proxies: [phone]
-rules:
-  - MATCH,auto
-```
+### Step 3: Route all traffic through it
+1. **Profile → Proxification Rules** → select the default `Direct` rule and set
+   its **Action** to the `192.168.49.1:1080` proxy (or just set the proxy server
+   as the default for all apps).
+2. Make sure the rule covers `Any` application and `All` target hosts.
+3. Connect your PC to the phone's WiFi Direct hotspot first, then start
+   Proxifier — every program (browser, games, Discord, etc.) now goes through
+   the phone with both TCP and UDP.
 
-### Step 3: One-click launcher (recommended)
-Create a `SacramConnect.bat` file in the same folder:
-
-```bat
-@echo off
-net session >nul 2>&1
-if %errorlevel% neq 0 (
-    powershell -Command "Start-Process -FilePath '%~f0' -Verb runAs"
-    exit /b
-)
-cd /d "%~dp0"
-mihomo-windows-amd64-v3.exe -f config.yaml
-pause
-```
-
-Now just **double-click `SacramConnect.bat`** whenever you want to connect:
-it asks for admin once, starts mihomo, and shows live `[TCP]`/`[UDP]` traffic.
-Close the window to stop.
-
-> Without the .bat: open a terminal **as Administrator** in the folder and run
-> `.\mihomo-windows-amd64-v3.exe -f config.yaml` (TUN needs admin).
+> Tip: add the phone subnet (`192.168.49.0/24`) as a **Direct** rule so you can
+> still reach the control panel at `http://192.168.49.1:8283/` without looping.
 
 ## Option 2 — Manual Windows proxy (TCP only, no UDP)
 
@@ -65,9 +46,9 @@ Windows Settings → Network & internet → Proxy → Manual proxy:
 - ⚠️ TCP only: browsers yes, games / Discord voice / UDP apps **no**
 - Full guide with screenshots: [Windows-Connect](https://github.com/SynacNipo/Sacram/wiki/Windows-Connect)
 
-## Why TUN?
+## Why a SOCKS5 client (not a plain system proxy)?
 
-Plain "system proxy" only catches apps that consciously use it. TUN installs a
-virtual network card; the OS sends ALL traffic of every program (TCP, UDP, DNS)
-into it, and the client forwards it through the phone. TUN = systemwide, and the
-only way UDP works. Mihomo enables TUN automatically with the config above.
+Plain "system proxy" only catches apps that consciously use it. A SOCKS5 client
+like Proxifier intercepts all traffic of every program (TCP, UDP, DNS) and
+forwards it through the phone's SOCKS5 server on port `1080` — so UDP works
+without any TUN driver.

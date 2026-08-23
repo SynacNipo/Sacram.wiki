@@ -15,9 +15,9 @@ An HTTP proxy is **TCP only**. Anything that needs **UDP** will NOT work:
 ✅ **Works**: browsing the web, downloads, videos (YouTube/Netflix),
 general app HTTP(S) traffic.
 
-If you need UDP too, use the SOCKS5 + TUN method instead (see
-[PC-Client](https://github.com/SynacNipo/Sacram/wiki/PC-Client)
-— mihomo or Clash Verge Rev with TUN mode).
+If you need UDP too, use a SOCKS5 client like **Proxifier** pointed at the
+phone's SOCKS5 address `192.168.49.1:1080` (with UDP enabled) — see
+[PC-Client](https://github.com/SynacNipo/Sacram/wiki/PC-Client).
 
 ## Steps
 
