@@ -2,7 +2,7 @@
 
 The telemetry collector (`collector_url`, default `https://sacram-telemetry.synacnipo.workers.dev`) ships a small web dashboard showing live and historical events from your phone(s): tunnels, CONNECT requests, heartbeats, and P2P group drops.
 
-![Telemetry dashboard](UpdatedTelemetry.png)
+![Telemetry dashboard](TelemetrySite.png)
 
 *The dashboard: an event table of proxy health events. No browsing history is stored.*
 
