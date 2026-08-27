@@ -39,6 +39,58 @@ works out of the box.
 > Tip: add the phone subnet (`192.168.49.0/24`) as a **Direct** rule so you can
 > still reach the control panel at `http://192.168.49.1:8283/` without looping.
 
+## Option 3 — SOCKS4 / SOCKS4a (legacy clients, TCP only)
+
+If your client can only speak SOCKS4 (no SOCKS5), Sacram runs a SOCKS4 server
+on its own port — default **1081** (configurable via `socks4_port`). It is
+TCP `CONNECT` only (no BIND, no UDP) and uses the **same** cellular egress and
+DNS resolution as the SOCKS5 server, so it routes over the phone's data
+connection identically.
+
+> ⚠️ **You must enable the SOCKS4a extension (remote hostname resolving).**
+>
+> This is **not a Sacram bug** — it is a hard limitation of the SOCKS4 protocol
+> itself. Plain SOCKS4 has **no field for a hostname**: the *client* is expected
+> to resolve the target to an IP before contacting the proxy. When you run the
+> Proxifier "Check" and see:
+>
+> ```
+> [..] Starting: Test 2: Connection through the Proxy Server
+> [..] Error: could not resolve a hostname through SOCKS 4 proxy server.
+>        Please enable SOCKS 4a extension or specify the IP address of the target host.
+> ```
+>
+> …that means the PC itself couldn't resolve the hostname locally (e.g. all DNS
+> is supposed to go through the proxy, or direct DNS is blocked). SOCKS4 has no
+> way to ask the proxy to do the lookup.
+>
+> **Fix:** tick **SOCKS 4a** in the client so it sends the hostname to the proxy
+> and lets **Sacram resolve it on the phone's cellular network**. In Proxifier:
+> *Profile → Proxy Servers → Add → Protocol `SOCKS 4` → tick **SOCKS 4a
+> extension (remote hostname resolving)***. With it on, Test 2 passes:
+>
+> ```
+> [..] Connection to www.google.com:80 established through the proxy server.
+> [..] Test passed.
+> ```
+>
+> If you genuinely can't enable SOCKS4a, the only workaround is to give the
+> client a target **IP address** directly instead of a hostname.
+
+### Step 1: Add the phone as a SOCKS4 proxy
+1. Proxifier → **Profile → Proxy Servers → Add**.
+2. Set:
+   - **Address:** `192.168.49.1`
+   - **Port:** `1081`
+   - **Protocol:** `SOCKS 4`
+   - **SOCKS 4a extension (remote hostname resolving):** ✅ ticked
+3. Click **OK**, then **Check** — Test 2 must pass (with the extension on).
+
+### Step 2: Route traffic
+Same as Option 1 Step 3 — point the default rule at `192.168.49.1:1081`.
+Remember: **TCP only**, no UDP. Prefer **SOCKS5 (Option 1)** unless your client
+has no SOCKS5 support.
+
 ## Option 2 — Manual Windows proxy (TCP only, no UDP)
 
 Windows Settings → Network & internet → Proxy → Manual proxy:

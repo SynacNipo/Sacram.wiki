@@ -21,6 +21,8 @@ Get the APK: GitHub → **Actions** tab → latest build → download `sacram.ap
 
 Full steps: [PC-Client](https://github.com/SynacNipo/Sacram/wiki/PC-Client).
 
+**Legacy SOCKS4 clients:** Sacram also serves SOCKS4/SOCKS4a on port `1081`. Plain SOCKS4 can't resolve hostnames remotely, so you **must enable the client's SOCKS4a (remote hostname resolving) extension** or it fails with `could not resolve a hostname through SOCKS 4 proxy server`. Details + Proxifier steps: [PC-Client → SOCKS4 / SOCKS4a](https://github.com/SynacNipo/Sacram/wiki/PC-Client#socks4--socks4a-legacy-clients).
+
 ## Config file (phone)
 
 Persisted on the phone:
@@ -35,19 +37,23 @@ Format (`key=value`, edited externally = auto-applied while running):
 
 ```
 ssid=SacramAP
-password=sacram1234
+password=                     # 8-63 ASCII chars, required before first start
 port=1080
-proxy_mode=socks5|http
-proxy_type=0|1|2|3
+band=5                       # 5 = 5 GHz (default), 2.4 = 2.4 GHz, auto = let the phone decide
+disable_band_selector=false
+proxy_mode=socks5            # legacy hint; effective mode is driven by proxy_type
+proxy_type=0                 # 0 = Auto (SOCKS5+HTTP, default), 1 = SOCKS5, 2 = HTTP, 3 = Hybrid
 http_port=8282
-panel_port=8283
-telemetry_prompted=true
-telemetry_enabled=true
+panel_port=8283              # defaults to http_port + 1
+telemetry_prompted=false
+telemetry_enabled=false
 collector_url=https://sacram-telemetry.synacnipo.workers.dev
-collector_token=YOUR_WORKER_VIEW_TOKEN
+collector_token=
 keepalive_url=https://www.google.com/generate_204
 keepalive_interval_ms=60000
 panel_enabled=true
+require_approval_restart=false
+update_check_interval_hours=6
 ```
 
 `proxy_type` (optional): `0` = **Auto (SOCKS5 + HTTP, default)**, `1` = SOCKS5, `2` = HTTP, `3` = Hybrid (SOCKS5 + HTTP). The in-app picker now only offers Auto; the other values are kept for backward-compatible config files.
@@ -67,15 +73,16 @@ the connected PC/device at `http://192.168.49.1:8283/` (or `http://<group-ip>:<p
 Because it is on its own port, a browser that sends *all* traffic through the proxy
 must open it directly — add the phone IP to the browser's proxy bypass list, or use
 a SOCKS5 client like Proxifier (which can be set to bypass the phone subnet so
-direct access works). If you
-visit the old proxy-port URL (`http://192.168.49.1:8282/`) you'll get a small
-"panel moved" page pointing to the dedicated port.
+direct access works). If your browser pushes everything through the proxy, requests
+aimed at the phone's own addresses are now **transparently forwarded** to the panel
+server, so `http://192.168.49.1:8282/` (or any self-host request) loads the panel
+automatically — there is no separate "panel moved" page anymore.
 
 - Live status: running state, uptime, mode, **app version**, SSID/password, group IP, client count, **panel port**
   (the panel **auto-refreshes** every 5s via a `/api/status` poll, no manual reload)
 - **Restart proxy** button — restarts the proxy + hotspot from the panel. Off by
   default this runs **immediately** (handy when you can't reach the phone physically);
-  tick **Require approval for panel restart** in the app's Keep-Alive tab to gate it
+  tick **Require approval for panel restart** in the app's Misc tab to gate it
   behind the in-app 10s Approve/Deny prompt instead.
 - Edit keep-alive URL + interval, telemetry and panel
   toggles — changes apply **live** (no restart needed)
@@ -96,7 +103,7 @@ the proxy (e.g. changing the hotspot password) without the owner's consent.
 - Settings → Apps → Sacram → **Battery optimization: Not optimized**
 - **Autostart**: Settings → Apps → Sacram → Autostart → enable
 - Lock the app in the recent-apps list (padlock icon) so it isn't swiped away
-- Disable aggressive "Smart/Adaptive battery" modes if present; exact menu names vary by phone brand — the app's Keep-Alive tab has shortcuts
+- Disable aggressive "Smart/Adaptive battery" modes if present; exact menu names vary by phone brand — the app's Misc tab has shortcuts
 
 The app also sends a **network heartbeat** — while the proxy runs it pings
 `keepalive_url` every `keepalive_interval_ms` (default 60000) so the OS sees
@@ -151,7 +158,7 @@ Tap CHECK FOR UPDATES
 
 ## Telemetry
 
-Opt-in, anonymous. Sent only if you agree: device model, Android version, app version, proxy success/errors, and a 30-minute heartbeat while the app is open. Never SSID, password, IPs or personal data. Disable anytime via `telemetry_enabled=false` in config.txt.
+Opt-in, anonymous. Sent only if you agree: device model, Android version, app version, proxy success/errors, and a 30-minute heartbeat while the app is open. Events are **batched** into a readable text log shipped to the collector every 10 minutes (or on demand), so the dashboard stays bounded. Never SSID, password, IPs or personal data. Disable anytime via `telemetry_enabled=false` in config.txt.
 
 See the [Telemetry dashboard](https://github.com/SynacNipo/Sacram/wiki/Telemetry) page for what the collector's web view looks like.
 
