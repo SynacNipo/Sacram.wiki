@@ -8,10 +8,6 @@ program's traffic (TCP + UDP, including DNS) through the phone's SOCKS5 proxy.
 Unlike a TUN-based client it doesn't need admin or a kernel driver, and UDP
 works out of the box.
 
-> ⚠️ **UDP is for advanced users.** It's validated end-to-end, but only enable
-> the **UDP** option in Proxifier if you know what you're doing (e.g. games,
-> voice, DNS-over-UDP). Plain browsing only needs TCP.
-
 ## Option 1 — Proxifier (recommended, simple)
 
 ### Step 1: Download
